@@ -125,6 +125,16 @@ test('fail', async () => {
 	}
 });
 
+test('error when pid is not found', async () => {
+	try {
+		await fkill(99_999_999, {force: true});
+		assert.fail('Expected error to be thrown');
+	} catch (error) {
+		assert.ok(error instanceof AggregateError);
+		assert.match(error.errors.join(' '), /Killing process 99999999 failed: Process doesn't exist/);
+	}
+});
+
 test('don\'t kill self', async () => {
 	const originalFkillPid = process.pid;
 	const pid = await noopProcess();
